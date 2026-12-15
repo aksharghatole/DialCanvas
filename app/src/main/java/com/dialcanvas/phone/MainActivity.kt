@@ -2,6 +2,8 @@ package com.dialcanvas.phone
 
 import android.os.Bundle
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import android.content.Intent
@@ -92,6 +94,7 @@ class MainActivity : ComponentActivity() {
  }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, clearAfterDial: Boolean = false, onDial: (String) -> Boolean) {
  var number by rememberSaveable { mutableStateOf("") }
@@ -113,10 +116,37 @@ fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, clearAfterDia
   if (keypadOnly) Text("Use the keypad below to enter a number.", style = MaterialTheme.typography.bodySmall)
   listOf("123", "456", "789", "*0#").forEach { row ->
    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-    row.forEach { key -> OutlinedButton(onClick = { val next = appendDigit(number, key); if (next != number) { number = next; clearedNumber = ""; if (haptics) feedback.performHapticFeedback(HapticFeedbackType.LongPress) } }, modifier = Modifier.weight(1f).heightIn(min = 64.dp).semantics { contentDescription = when (key) { '*' -> "Star"; '#' -> "Hash"; else -> key.toString() } }) { Column(horizontalAlignment = Alignment.CenterHorizontally) {
-     Text(key.toString(), style = MaterialTheme.typography.headlineSmall)
-     Text(keypadLetters(key), style = MaterialTheme.typography.labelSmall)
-    } } }
+    row.forEach { key ->
+     val append = {
+      val next = appendDigit(number, key)
+      if (next != number) {
+       number = next
+       clearedNumber = ""
+       if (haptics) feedback.performHapticFeedback(HapticFeedbackType.LongPress)
+      }
+     }
+     Surface(
+      modifier = Modifier.weight(1f).heightIn(min = 64.dp).combinedClickable(
+       onClick = append,
+       onLongClick = if (key == '0') ({
+        if (number.isEmpty()) {
+         number = "+"
+         clearedNumber = ""
+         if (haptics) feedback.performHapticFeedback(HapticFeedbackType.LongPress)
+        }
+       }) else null,
+       onLongClickLabel = if (key == '0') "Enter plus" else null,
+       role = androidx.compose.ui.semantics.Role.Button
+      ).semantics { contentDescription = when (key) { '*' -> "Star"; '#' -> "Hash"; else -> key.toString() } },
+      shape = MaterialTheme.shapes.large,
+      border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+     ) {
+      Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+       Text(key.toString(), style = MaterialTheme.typography.headlineSmall)
+       Text(if (key == '0') "+" else keypadLetters(key), style = MaterialTheme.typography.labelSmall)
+      }
+     }
+    }
    }
   }
   Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
