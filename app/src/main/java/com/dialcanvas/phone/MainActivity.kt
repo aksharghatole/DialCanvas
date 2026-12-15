@@ -57,7 +57,7 @@ class MainActivity : ComponentActivity() {
        verticalAlignment = Alignment.CenterVertically
       ) {
        Text("Use on-screen keypad only", modifier = Modifier.weight(1f))
-       Switch(checked = keypadOnly, onCheckedChange = {
+       Switch(checked = keypadOnly, modifier = Modifier.semantics { contentDescription = "Use on-screen keypad only" }, onCheckedChange = {
         keypadOnly = it
         preferences.edit().putBoolean("keypad_only", it).apply()
        })
