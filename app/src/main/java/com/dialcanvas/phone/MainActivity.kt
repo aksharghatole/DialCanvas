@@ -87,6 +87,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, onDial: (String) -> Unit) {
  var number by rememberSaveable { mutableStateOf("") }
+ var clearedNumber by rememberSaveable { mutableStateOf("") }
  val feedback = LocalHapticFeedback.current
  Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
   Text("DialCanvas", style = MaterialTheme.typography.headlineMedium)
@@ -94,7 +95,7 @@ fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, onDial: (Stri
   Spacer(Modifier.height(24.dp))
   OutlinedTextField(
    value = number,
-   onValueChange = { number = normalizeDialNumber(it) },
+   onValueChange = { number = normalizeDialNumber(it); clearedNumber = "" },
    label = { Text("Phone number") },
    singleLine = true,
    readOnly = keypadOnly,
@@ -104,18 +105,21 @@ fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, onDial: (Stri
   if (keypadOnly) Text("Use the keypad below to enter a number.", style = MaterialTheme.typography.bodySmall)
   listOf("123", "456", "789", "*0#").forEach { row ->
    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-    row.forEach { key -> OutlinedButton(onClick = { val next = appendDigit(number, key); if (next != number) { number = next; if (haptics) feedback.performHapticFeedback(HapticFeedbackType.LongPress) } }, modifier = Modifier.weight(1f).heightIn(min = 64.dp).semantics { contentDescription = when (key) { '*' -> "Star"; '#' -> "Hash"; else -> key.toString() } }) { Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    row.forEach { key -> OutlinedButton(onClick = { val next = appendDigit(number, key); if (next != number) { number = next; clearedNumber = ""; if (haptics) feedback.performHapticFeedback(HapticFeedbackType.LongPress) } }, modifier = Modifier.weight(1f).heightIn(min = 64.dp).semantics { contentDescription = when (key) { '*' -> "Star"; '#' -> "Hash"; else -> key.toString() } }) { Column(horizontalAlignment = Alignment.CenterHorizontally) {
      Text(key.toString(), style = MaterialTheme.typography.headlineSmall)
      Text(keypadLetters(key), style = MaterialTheme.typography.labelSmall)
     } } }
    }
   }
   Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-   TextButton(onClick = { if (number.isEmpty()) number = "+" }, enabled = number.isEmpty()) { Text("+") }
+   TextButton(onClick = { if (number.isEmpty()) { number = "+"; clearedNumber = "" } }, enabled = number.isEmpty()) { Text("+") }
    TextButton(onClick = { number = number.dropLast(1) }, enabled = number.isNotEmpty()) { Text("Delete") }
-   TextButton(onClick = { number = "" }, enabled = number.isNotEmpty()) { Text("Clear") }
+   TextButton(onClick = { clearedNumber = number; number = "" }, enabled = number.isNotEmpty()) { Text("Clear") }
   }
-  Button(onClick = { onDial(number) }, enabled = number.any { it.isDigit() }) { Text("Open system dialer") }
+  if (number.isEmpty() && clearedNumber.isNotEmpty()) {
+   TextButton(onClick = { number = clearedNumber; clearedNumber = "" }) { Text("Undo clear") }
+  }
+  Button(onClick = { clearedNumber = ""; onDial(number) }, enabled = number.any { it.isDigit() }) { Text("Open system dialer") }
  }
 }
 internal fun keypadLetters(key: Char): String = when (key) {
