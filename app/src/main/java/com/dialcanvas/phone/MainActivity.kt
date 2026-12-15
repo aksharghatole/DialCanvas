@@ -1,6 +1,9 @@
 package com.dialcanvas.phone
 
 import android.os.Bundle
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import android.content.Intent
 import android.content.ActivityNotFoundException
 import android.net.Uri
@@ -32,8 +35,8 @@ class MainActivity : ComponentActivity() {
    }) {
     var error by rememberSaveable { mutableStateOf(false) }
     Surface(modifier = Modifier.fillMaxSize()) {
-     Column {
-      Row(Modifier.fillMaxWidth().safeDrawingPadding().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.Center) {
+     Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().verticalScroll(rememberScrollState())) {
+      Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
        AppearancePreset.entries.forEach { option ->
         FilterChip(
          selected = preset == option,
@@ -49,7 +52,7 @@ class MainActivity : ComponentActivity() {
        try { startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null))); error = false }
        catch (_: ActivityNotFoundException) { error = true }
       }
-      if (error) Text("No system dialer available.")
+      if (error) Text("No system dialer available.", modifier = Modifier.padding(20.dp), color = MaterialTheme.colorScheme.error)
      }
     }
    }
@@ -60,7 +63,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun DialPad(onDial: (String) -> Unit) {
  var number by rememberSaveable { mutableStateOf("") }
- Column(Modifier.fillMaxWidth().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+ Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
   Text("DialCanvas", style = MaterialTheme.typography.headlineMedium)
   Text("Preview · calls use your existing phone app")
   Spacer(Modifier.height(24.dp))
@@ -74,10 +77,10 @@ fun DialPad(onDial: (String) -> Unit) {
   )
   listOf("123", "456", "789", "*0#").forEach { row ->
    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-    row.forEach { key -> OutlinedButton(onClick = { number = appendDigit(number, key) }, modifier = Modifier.weight(1f).height(64.dp)) { Text(key.toString(), style = MaterialTheme.typography.headlineSmall) } }
+    row.forEach { key -> OutlinedButton(onClick = { number = appendDigit(number, key) }, modifier = Modifier.weight(1f).heightIn(min = 64.dp).semantics { contentDescription = when (key) { '*' -> "Star"; '#' -> "Hash"; else -> key.toString() } }) { Text(key.toString(), style = MaterialTheme.typography.headlineSmall) } }
    }
   }
-  Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+  Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
    TextButton(onClick = { if (number.isEmpty()) number = "+" }, enabled = number.isEmpty()) { Text("+") }
    TextButton(onClick = { number = number.dropLast(1) }, enabled = number.isNotEmpty()) { Text("Delete") }
    TextButton(onClick = { number = "" }, enabled = number.isNotEmpty()) { Text("Clear") }
