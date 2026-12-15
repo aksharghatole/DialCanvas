@@ -104,7 +104,10 @@ fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, onDial: (Stri
   if (keypadOnly) Text("Use the keypad below to enter a number.", style = MaterialTheme.typography.bodySmall)
   listOf("123", "456", "789", "*0#").forEach { row ->
    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-    row.forEach { key -> OutlinedButton(onClick = { val next = appendDigit(number, key); if (next != number) { number = next; if (haptics) feedback.performHapticFeedback(HapticFeedbackType.LongPress) } }, modifier = Modifier.weight(1f).heightIn(min = 64.dp).semantics { contentDescription = when (key) { '*' -> "Star"; '#' -> "Hash"; else -> key.toString() } }) { Text(key.toString(), style = MaterialTheme.typography.headlineSmall) } }
+    row.forEach { key -> OutlinedButton(onClick = { val next = appendDigit(number, key); if (next != number) { number = next; if (haptics) feedback.performHapticFeedback(HapticFeedbackType.LongPress) } }, modifier = Modifier.weight(1f).heightIn(min = 64.dp).semantics { contentDescription = when (key) { '*' -> "Star"; '#' -> "Hash"; else -> key.toString() } }) { Column(horizontalAlignment = Alignment.CenterHorizontally) {
+     Text(key.toString(), style = MaterialTheme.typography.headlineSmall)
+     Text(keypadLetters(key), style = MaterialTheme.typography.labelSmall)
+    } } }
    }
   }
   Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -115,6 +118,18 @@ fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, onDial: (Stri
   Button(onClick = { onDial(number) }, enabled = number.any { it.isDigit() }) { Text("Open system dialer") }
  }
 }
+internal fun keypadLetters(key: Char): String = when (key) {
+ '2' -> "ABC"
+ '3' -> "DEF"
+ '4' -> "GHI"
+ '5' -> "JKL"
+ '6' -> "MNO"
+ '7' -> "PQRS"
+ '8' -> "TUV"
+ '9' -> "WXYZ"
+ else -> ""
+}
+
 internal fun appendDigit(number: String, key: Char): String = if (number.length < 40 && key in "0123456789*#") number + key else number
 
 internal fun normalizeDialNumber(input: String): String = buildString {
