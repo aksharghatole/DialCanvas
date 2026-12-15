@@ -9,6 +9,8 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -43,7 +45,14 @@ fun DialPad(onDial: (String) -> Unit) {
   Text("DialCanvas", style = MaterialTheme.typography.headlineMedium)
   Text("Preview · calls use your existing phone app")
   Spacer(Modifier.height(24.dp))
-  Text(number.ifEmpty { "Enter number" }, style = MaterialTheme.typography.headlineSmall)
+  OutlinedTextField(
+   value = number,
+   onValueChange = { number = normalizeDialNumber(it) },
+   label = { Text("Phone number") },
+   singleLine = true,
+   keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+   modifier = Modifier.fillMaxWidth()
+  )
   listOf("123", "456", "789", "*0#").forEach { row ->
    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
     row.forEach { key -> OutlinedButton(onClick = { number = appendDigit(number, key) }, modifier = Modifier.weight(1f).height(64.dp)) { Text(key.toString(), style = MaterialTheme.typography.headlineSmall) } }
@@ -58,3 +67,10 @@ fun DialPad(onDial: (String) -> Unit) {
  }
 }
 internal fun appendDigit(number: String, key: Char): String = if (number.length < 40 && key in "0123456789*#") number + key else number
+
+internal fun normalizeDialNumber(input: String): String = buildString {
+ for (key in input) {
+  if (length >= 40) break
+  if (key in "0123456789*#" || (key == '+' && isEmpty())) append(key)
+ }
+}
