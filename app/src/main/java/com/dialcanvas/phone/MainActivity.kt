@@ -28,6 +28,7 @@ class MainActivity : ComponentActivity() {
   val preferences = getSharedPreferences("appearance", MODE_PRIVATE)
   setContent {
    var preset by remember { mutableStateOf(AppearancePreset.parse(preferences.getString("preset", null))) }
+   var keypadOnly by remember { mutableStateOf(preferences.getBoolean("keypad_only", false)) }
    MaterialTheme(colorScheme = when (preset) {
     AppearancePreset.MIDNIGHT -> darkColorScheme(primary = Color(0xFFB9C7FF))
     AppearancePreset.FOREST -> darkColorScheme(primary = Color(0xFFA5D6A7), background = Color(0xFF102018), surface = Color(0xFF102018))
@@ -48,7 +49,17 @@ class MainActivity : ComponentActivity() {
         )
        }
       }
-      DialPad { number ->
+      Row(
+       Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+       verticalAlignment = Alignment.CenterVertically
+      ) {
+       Text("Use on-screen keypad only", modifier = Modifier.weight(1f))
+       Switch(checked = keypadOnly, onCheckedChange = {
+        keypadOnly = it
+        preferences.edit().putBoolean("keypad_only", it).apply()
+       })
+      }
+      DialPad(keypadOnly = keypadOnly) { number ->
        try { startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null))); error = false }
        catch (_: ActivityNotFoundException) { error = true }
       }
@@ -61,7 +72,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun DialPad(onDial: (String) -> Unit) {
+fun DialPad(keypadOnly: Boolean = false, onDial: (String) -> Unit) {
  var number by rememberSaveable { mutableStateOf("") }
  Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
   Text("DialCanvas", style = MaterialTheme.typography.headlineMedium)
@@ -72,9 +83,11 @@ fun DialPad(onDial: (String) -> Unit) {
    onValueChange = { number = normalizeDialNumber(it) },
    label = { Text("Phone number") },
    singleLine = true,
+   readOnly = keypadOnly,
    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
    modifier = Modifier.fillMaxWidth()
   )
+  if (keypadOnly) Text("Use the keypad below to enter a number.", style = MaterialTheme.typography.bodySmall)
   listOf("123", "456", "789", "*0#").forEach { row ->
    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
     row.forEach { key -> OutlinedButton(onClick = { number = appendDigit(number, key) }, modifier = Modifier.weight(1f).heightIn(min = 64.dp).semantics { contentDescription = when (key) { '*' -> "Star"; '#' -> "Hash"; else -> key.toString() } }) { Text(key.toString(), style = MaterialTheme.typography.headlineSmall) } }
