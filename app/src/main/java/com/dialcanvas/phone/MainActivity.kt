@@ -32,6 +32,7 @@ class MainActivity : ComponentActivity() {
    var preset by remember { mutableStateOf(AppearancePreset.parse(preferences.getString("preset", null))) }
    var keypadOnly by remember { mutableStateOf(preferences.getBoolean("keypad_only", false)) }
    var haptics by remember { mutableStateOf(preferences.getBoolean("keypad_haptics", false)) }
+   var clearAfterDial by remember { mutableStateOf(preferences.getBoolean("clear_after_dial", false)) }
    MaterialTheme(colorScheme = when (preset) {
     AppearancePreset.MIDNIGHT -> darkColorScheme(primary = Color(0xFFB9C7FF))
     AppearancePreset.FOREST -> darkColorScheme(primary = Color(0xFFA5D6A7), background = Color(0xFF102018), surface = Color(0xFF102018))
@@ -72,9 +73,16 @@ class MainActivity : ComponentActivity() {
         preferences.edit().putBoolean("keypad_haptics", it).apply()
        }, modifier = Modifier.semantics { contentDescription = "Keypad vibration" })
       }
-      DialPad(keypadOnly = keypadOnly, haptics = haptics) { number ->
-       try { startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null))); error = false }
-       catch (_: ActivityNotFoundException) { error = true }
+      Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+       Text("Clear number after opening dialer", modifier = Modifier.weight(1f))
+       Switch(checked = clearAfterDial, onCheckedChange = {
+        clearAfterDial = it
+        preferences.edit().putBoolean("clear_after_dial", it).apply()
+       }, modifier = Modifier.semantics { contentDescription = "Clear number after opening dialer" })
+      }
+      DialPad(keypadOnly = keypadOnly, haptics = haptics, clearAfterDial = clearAfterDial) { number ->
+       try { startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null))); error = false; true }
+       catch (_: ActivityNotFoundException) { error = true; false }
       }
       if (error) Text("No system dialer available.", modifier = Modifier.padding(20.dp), color = MaterialTheme.colorScheme.error)
      }
@@ -85,7 +93,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, onDial: (String) -> Unit) {
+fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, clearAfterDial: Boolean = false, onDial: (String) -> Boolean) {
  var number by rememberSaveable { mutableStateOf("") }
  var clearedNumber by rememberSaveable { mutableStateOf("") }
  val feedback = LocalHapticFeedback.current
@@ -119,7 +127,7 @@ fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, onDial: (Stri
   if (number.isEmpty() && clearedNumber.isNotEmpty()) {
    TextButton(onClick = { number = clearedNumber; clearedNumber = "" }) { Text("Undo clear") }
   }
-  Button(onClick = { clearedNumber = ""; onDial(number) }, enabled = number.any { it.isDigit() }) { Text("Open system dialer") }
+  Button(onClick = { if (onDial(number)) { clearedNumber = ""; if (clearAfterDial) number = "" } }, enabled = number.any { it.isDigit() }) { Text("Open system dialer") }
  }
 }
 internal fun keypadLetters(key: Char): String = when (key) {
