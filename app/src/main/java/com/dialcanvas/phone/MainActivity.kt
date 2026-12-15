@@ -21,6 +21,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 
 class MainActivity : ComponentActivity() {
  override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,6 +31,7 @@ class MainActivity : ComponentActivity() {
   setContent {
    var preset by remember { mutableStateOf(AppearancePreset.parse(preferences.getString("preset", null))) }
    var keypadOnly by remember { mutableStateOf(preferences.getBoolean("keypad_only", false)) }
+   var haptics by remember { mutableStateOf(preferences.getBoolean("keypad_haptics", false)) }
    MaterialTheme(colorScheme = when (preset) {
     AppearancePreset.MIDNIGHT -> darkColorScheme(primary = Color(0xFFB9C7FF))
     AppearancePreset.FOREST -> darkColorScheme(primary = Color(0xFFA5D6A7), background = Color(0xFF102018), surface = Color(0xFF102018))
@@ -59,7 +62,17 @@ class MainActivity : ComponentActivity() {
         preferences.edit().putBoolean("keypad_only", it).apply()
        })
       }
-      DialPad(keypadOnly = keypadOnly) { number ->
+      Row(
+       Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+       verticalAlignment = Alignment.CenterVertically
+      ) {
+       Text("Keypad vibration", modifier = Modifier.weight(1f))
+       Switch(checked = haptics, onCheckedChange = {
+        haptics = it
+        preferences.edit().putBoolean("keypad_haptics", it).apply()
+       }, modifier = Modifier.semantics { contentDescription = "Keypad vibration" })
+      }
+      DialPad(keypadOnly = keypadOnly, haptics = haptics) { number ->
        try { startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null))); error = false }
        catch (_: ActivityNotFoundException) { error = true }
       }
@@ -72,8 +85,9 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun DialPad(keypadOnly: Boolean = false, onDial: (String) -> Unit) {
+fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, onDial: (String) -> Unit) {
  var number by rememberSaveable { mutableStateOf("") }
+ val feedback = LocalHapticFeedback.current
  Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
   Text("DialCanvas", style = MaterialTheme.typography.headlineMedium)
   Text("Preview · calls use your existing phone app")
@@ -90,7 +104,7 @@ fun DialPad(keypadOnly: Boolean = false, onDial: (String) -> Unit) {
   if (keypadOnly) Text("Use the keypad below to enter a number.", style = MaterialTheme.typography.bodySmall)
   listOf("123", "456", "789", "*0#").forEach { row ->
    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-    row.forEach { key -> OutlinedButton(onClick = { number = appendDigit(number, key) }, modifier = Modifier.weight(1f).heightIn(min = 64.dp).semantics { contentDescription = when (key) { '*' -> "Star"; '#' -> "Hash"; else -> key.toString() } }) { Text(key.toString(), style = MaterialTheme.typography.headlineSmall) } }
+    row.forEach { key -> OutlinedButton(onClick = { val next = appendDigit(number, key); if (next != number) { number = next; if (haptics) feedback.performHapticFeedback(HapticFeedbackType.LongPress) } }, modifier = Modifier.weight(1f).heightIn(min = 64.dp).semantics { contentDescription = when (key) { '*' -> "Star"; '#' -> "Hash"; else -> key.toString() } }) { Text(key.toString(), style = MaterialTheme.typography.headlineSmall) } }
    }
   }
   Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
