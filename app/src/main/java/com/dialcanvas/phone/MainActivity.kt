@@ -1,6 +1,10 @@
 package com.dialcanvas.phone
 
 import android.os.Bundle
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -100,6 +104,7 @@ fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, clearAfterDia
  var number by rememberSaveable { mutableStateOf("") }
  var clearedNumber by rememberSaveable { mutableStateOf("") }
  val feedback = LocalHapticFeedback.current
+ val context = LocalContext.current
  Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
   Text("DialCanvas", style = MaterialTheme.typography.headlineMedium)
   Text("Preview · calls use your existing phone app")
@@ -152,6 +157,10 @@ fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, clearAfterDia
   Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
    TextButton(onClick = { if (number.isEmpty()) { number = "+"; clearedNumber = "" } }, enabled = number.isEmpty()) { Text("+") }
    TextButton(onClick = { number = number.dropLast(1) }, enabled = number.isNotEmpty()) { Text("Delete") }
+   TextButton(onClick = {
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+    clipboard?.setPrimaryClip(ClipData.newPlainText("Phone number", number))
+   }, enabled = number.any { it.isDigit() }) { Text("Copy") }
    TextButton(onClick = { clearedNumber = number; number = "" }, enabled = number.isNotEmpty()) { Text("Clear") }
   }
   if (number.isEmpty() && clearedNumber.isNotEmpty()) {
