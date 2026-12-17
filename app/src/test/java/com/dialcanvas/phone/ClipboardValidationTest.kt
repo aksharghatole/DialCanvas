@@ -1,0 +1,18 @@
+package com.dialcanvas.phone
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class ClipboardValidationTest {
+ @Test fun rejectsAmbiguousText() {
+  assertNull(clipboardDialNumber("Order 12345"))
+  assertNull(clipboardDialNumber("123+456"))
+  assertNull(clipboardDialNumber("++123"))
+  assertNull(clipboardDialNumber("1".repeat(41)))
+ }
+ @Test fun acceptsFormattedNumbers() {
+  assertEquals("+441234567890", clipboardDialNumber(" +44 (1234) 567-890 "))
+  assertEquals("123", clipboardDialNumber("١٢٣"))
+ }
+}

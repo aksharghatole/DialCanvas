@@ -216,8 +216,13 @@ internal fun normalizeDialNumber(input: String): String = buildString {
  }
 }
 
-internal fun clipboardDialNumber(input: CharSequence?): String? =
- normalizeDialNumber(input?.toString().orEmpty()).takeIf { it.any { key -> key in '0'..'9' } }
+internal fun clipboardDialNumber(input: CharSequence?): String? {
+ val raw = input?.toString()?.trim() ?: return null
+ if (raw.any { it.digitToIntOrNull() == null && it !in "+*#()-." && !it.isWhitespace() }) return null
+ if (raw.count { it == '+' } > 1 || (raw.contains('+') && !raw.startsWith('+'))) return null
+ if (raw.count { it.digitToIntOrNull() != null || it in "+*#" } > 40) return null
+ return normalizeDialNumber(raw).takeIf { it.any { key -> key in '0'..'9' } }
+}
 
 internal enum class AppearancePreset(val label: String) {
  MIDNIGHT("Midnight"), FOREST("Forest"), PAPER("Paper");
