@@ -1,6 +1,8 @@
 package com.dialcanvas.phone
 
 import android.os.Bundle
+import android.os.Build
+import android.os.PersistableBundle
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -174,7 +176,11 @@ fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, clearAfterDia
    TextButton(onClick = { number = number.dropLast(1) }, enabled = number.isNotEmpty()) { Text("Delete") }
    TextButton(onClick = {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-    clipboard?.setPrimaryClip(ClipData.newPlainText("Phone number", number))
+    val clip = ClipData.newPlainText("Phone number", number)
+    if (Build.VERSION.SDK_INT >= 33) {
+     clip.description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
+    }
+    clipboard?.setPrimaryClip(clip)
    }, enabled = number.any { it.isDigit() }) { Text("Copy") }
    TextButton(onClick = { clearedNumber = number; number = "" }, enabled = number.isNotEmpty()) { Text("Clear") }
   }
