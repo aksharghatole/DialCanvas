@@ -188,7 +188,7 @@ fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, clearAfterDia
   if (number.isEmpty() && clearedNumber.isNotEmpty()) {
    TextButton(onClick = { number = clearedNumber; clearedNumber = ""; pasteError = false }) { Text("Undo clear") }
   }
-  Button(onClick = { if (onDial(number)) { clearedNumber = ""; if (clearAfterDial) number = "" } }, enabled = number.any { it.isDigit() }) { Text("Open system dialer") }
+  Button(onClick = { if (onDial(number)) { clearedNumber = ""; pasteError = false; if (clearAfterDial) number = "" } }, enabled = number.any { it.isDigit() }) { Text("Open system dialer") }
  }
 }
 internal fun keypadLetters(key: Char): String = when (key) {
