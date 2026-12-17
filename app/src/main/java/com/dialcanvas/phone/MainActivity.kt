@@ -67,7 +67,7 @@ class MainActivity : ComponentActivity() {
        Switch(checked = keypadOnly, onCheckedChange = {
         keypadOnly = it
         preferences.edit().putBoolean("keypad_only", it).apply()
-       })
+       }, modifier = Modifier.semantics { contentDescription = "Use on-screen keypad only" })
       }
       Row(
        Modifier.fillMaxWidth().padding(horizontal = 20.dp),
@@ -133,14 +133,14 @@ fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, clearAfterDia
      Surface(
       modifier = Modifier.weight(1f).heightIn(min = 64.dp).combinedClickable(
        onClick = append,
-       onLongClick = if (key == '0') ({
+       onLongClick = if (key == '0' && number.isEmpty()) ({
         if (number.isEmpty()) {
          number = "+"
          clearedNumber = ""
          if (haptics) feedback.performHapticFeedback(HapticFeedbackType.LongPress)
         }
        }) else null,
-       onLongClickLabel = if (key == '0') "Enter plus" else null,
+       onLongClickLabel = if (key == '0' && number.isEmpty()) "Enter plus" else null,
        role = androidx.compose.ui.semantics.Role.Button
       ).semantics { contentDescription = when (key) { '*' -> "Star"; '#' -> "Hash"; else -> key.toString() } },
       shape = MaterialTheme.shapes.large,
