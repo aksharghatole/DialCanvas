@@ -23,4 +23,4 @@ No Truecaller data extraction, mandatory accounts, ads or backend initially. Car
 
 Kotlin, Jetpack Compose, Android Telecom, Room/DataStore as needed, GitHub Actions. Investigate carrier and Truecaller compatibility early. Test role loss, permission denial, process death, locked screen, simultaneous calls, Bluetooth and dual SIM. Keep media local and avoid logging phone numbers.
 
-Status: planning; no working APK yet.
+Current preview: the native keypad supports local appearance presets, vibration, copy and explicit paste of phone numbers (including non-ASCII decimal digits), and handoff to the system dialer. Native call handling and physical-device reliability testing remain incomplete.

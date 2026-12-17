@@ -103,6 +103,7 @@ class MainActivity : ComponentActivity() {
 fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, clearAfterDial: Boolean = false, onDial: (String) -> Boolean) {
  var number by rememberSaveable { mutableStateOf("") }
  var clearedNumber by rememberSaveable { mutableStateOf("") }
+ var pasteError by remember { mutableStateOf(false) }
  val feedback = LocalHapticFeedback.current
  val context = LocalContext.current
  Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -111,14 +112,27 @@ fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, clearAfterDia
   Spacer(Modifier.height(24.dp))
   OutlinedTextField(
    value = number,
-   onValueChange = { number = normalizeDialNumber(it); clearedNumber = "" },
+   onValueChange = { number = normalizeDialNumber(it); clearedNumber = ""; pasteError = false },
    label = { Text("Phone number") },
    singleLine = true,
    readOnly = keypadOnly,
    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
    modifier = Modifier.fillMaxWidth()
   )
-  if (keypadOnly) Text("Use the keypad below to enter a number.", style = MaterialTheme.typography.bodySmall)
+  if (keypadOnly) Text("Use the keypad below or paste a copied number.", style = MaterialTheme.typography.bodySmall)
+  TextButton(onClick = {
+   val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+   val clip = clipboard?.primaryClip
+   val pasted = clipboardDialNumber(if (clip != null && clip.itemCount > 0) clip.getItemAt(0).text else null)
+   if (pasted == null) {
+    pasteError = true
+   } else {
+    number = pasted
+    clearedNumber = ""
+    pasteError = false
+   }
+  }) { Text("Paste number") }
+  if (pasteError) Text("Clipboard has no usable phone number.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
   listOf("123", "456", "789", "*0#").forEach { row ->
    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
     row.forEach { key ->
@@ -127,6 +141,7 @@ fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, clearAfterDia
       if (next != number) {
        number = next
        clearedNumber = ""
+       pasteError = false
        if (haptics) feedback.performHapticFeedback(HapticFeedbackType.LongPress)
       }
      }
@@ -186,9 +201,16 @@ internal fun appendDigit(number: String, key: Char): String = if (number.length 
 internal fun normalizeDialNumber(input: String): String = buildString {
  for (key in input) {
   if (length >= 40) break
-  if (key in "0123456789*#" || (key == '+' && isEmpty())) append(key)
+  val digit = key.digitToIntOrNull()
+  when {
+   digit != null -> append(digit)
+   key in "*#" || (key == '+' && isEmpty()) -> append(key)
+  }
  }
 }
+
+internal fun clipboardDialNumber(input: CharSequence?): String? =
+ normalizeDialNumber(input?.toString().orEmpty()).takeIf { it.any { key -> key in '0'..'9' } }
 
 internal enum class AppearancePreset(val label: String) {
  MIDNIGHT("Midnight"), FOREST("Forest"), PAPER("Paper");

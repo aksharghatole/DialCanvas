@@ -1,6 +1,7 @@
 package com.dialcanvas.phone
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class DialNumberNormalizationTest {
@@ -12,5 +13,15 @@ class DialNumberNormalizationTest {
  }
  @Test fun lengthLimit() {
   assertEquals("1".repeat(40), normalizeDialNumber("1".repeat(60)))
+ }
+ @Test fun internationalDecimalDigits() {
+  assertEquals("+919876543210", normalizeDialNumber("+९१ ९८७६५४३२१०"))
+  assertEquals("123", normalizeDialNumber("١٢٣"))
+ }
+ @Test fun clipboardNumber() {
+  assertEquals("+919876543210", clipboardDialNumber("+91 (98765) 43210"))
+  assertEquals("123#", clipboardDialNumber("１２３#"))
+  assertNull(clipboardDialNumber(null))
+  assertNull(clipboardDialNumber("text only +*#"))
  }
 }
