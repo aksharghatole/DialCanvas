@@ -153,6 +153,7 @@ fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, clearAfterDia
        onLongClick = if (key == '0' && number.isEmpty()) ({
         if (number.isEmpty()) {
          number = "+"
+         pasteError = false
          clearedNumber = ""
          if (haptics) feedback.performHapticFeedback(HapticFeedbackType.LongPress)
         }
@@ -172,8 +173,8 @@ fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, clearAfterDia
    }
   }
   Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-   TextButton(onClick = { if (number.isEmpty()) { number = "+"; clearedNumber = "" } }, enabled = number.isEmpty()) { Text("+") }
-   TextButton(onClick = { number = number.dropLast(1) }, enabled = number.isNotEmpty()) { Text("Delete") }
+   TextButton(onClick = { if (number.isEmpty()) { number = "+"; clearedNumber = ""; pasteError = false } }, enabled = number.isEmpty()) { Text("+") }
+   TextButton(onClick = { number = number.dropLast(1); pasteError = false }, enabled = number.isNotEmpty()) { Text("Delete") }
    TextButton(onClick = {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
     val clip = ClipData.newPlainText("Phone number", number)
@@ -182,10 +183,10 @@ fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, clearAfterDia
     }
     clipboard?.setPrimaryClip(clip)
    }, enabled = number.any { it.isDigit() }) { Text("Copy") }
-   TextButton(onClick = { clearedNumber = number; number = "" }, enabled = number.isNotEmpty()) { Text("Clear") }
+   TextButton(onClick = { clearedNumber = number; number = ""; pasteError = false }, enabled = number.isNotEmpty()) { Text("Clear") }
   }
   if (number.isEmpty() && clearedNumber.isNotEmpty()) {
-   TextButton(onClick = { number = clearedNumber; clearedNumber = "" }) { Text("Undo clear") }
+   TextButton(onClick = { number = clearedNumber; clearedNumber = ""; pasteError = false }) { Text("Undo clear") }
   }
   Button(onClick = { if (onDial(number)) { clearedNumber = ""; if (clearAfterDial) number = "" } }, enabled = number.any { it.isDigit() }) { Text("Open system dialer") }
  }
