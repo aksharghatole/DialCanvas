@@ -218,6 +218,8 @@ internal fun normalizeDialNumber(input: String): String = buildString {
 
 internal fun clipboardDialNumber(input: CharSequence?): String? {
  val raw = input?.toString()?.trim() ?: return null
+ // Never concatenate multiple copied lines or tab-separated spreadsheet cells.
+ if (raw.any { it == '\n' || it == '\r' || it == '\t' || it == '\u2028' || it == '\u2029' }) return null
  if (raw.any { it.digitToIntOrNull() == null && it !in "+*#()-." && !it.isWhitespace() }) return null
  if (raw.count { it == '+' } > 1 || (raw.contains('+') && !raw.startsWith('+'))) return null
  if (raw.count { it.digitToIntOrNull() != null || it in "+*#" } > 40) return null
