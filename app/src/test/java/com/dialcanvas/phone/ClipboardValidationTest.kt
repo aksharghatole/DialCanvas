@@ -7,6 +7,9 @@ import org.junit.Test
 class ClipboardValidationTest {
  @Test fun rejectsAmbiguousText() {
   assertNull(clipboardDialNumber("Order 12345"))
+  assertNull(clipboardDialNumber("12345\n67890"))
+  assertNull(clipboardDialNumber("12345\t67890"))
+  assertNull(clipboardDialNumber("12345\u202867890"))
   assertNull(clipboardDialNumber("2026/12/17"))
   assertNull(clipboardDialNumber("a+123"))
   assertNull(clipboardDialNumber("123+456"))
