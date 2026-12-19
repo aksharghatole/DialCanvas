@@ -108,6 +108,12 @@ fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, clearAfterDia
  var pasteError by remember { mutableStateOf(false) }
  val feedback = LocalHapticFeedback.current
  val context = LocalContext.current
+ val savedPrefs = remember(context) { context.getSharedPreferences("saved_numbers", Context.MODE_PRIVATE) }
+ var savedNumbers by remember { mutableStateOf(validSavedNumbers(savedPrefs.getStringSet("numbers", emptySet()).orEmpty())) }
+ fun saveNumbers(next: Set<String>) {
+  savedNumbers = next
+  savedPrefs.edit().putStringSet("numbers", next.toSet()).apply()
+ }
  Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
   Text("DialCanvas", style = MaterialTheme.typography.headlineMedium)
   Text("Preview · calls use your existing phone app")
@@ -189,6 +195,17 @@ fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, clearAfterDia
    TextButton(onClick = { number = clearedNumber; clearedNumber = ""; pasteError = false }) { Text("Undo clear") }
   }
   Button(onClick = { if (onDial(number)) { clearedNumber = ""; pasteError = false; if (clearAfterDial) number = "" } }, enabled = number.any { it.isDigit() }) { Text("Open system dialer") }
+  TextButton(onClick = { saveNumbers(savedNumbers + number) }, enabled = isSavableNumber(number) && number !in savedNumbers && savedNumbers.size < MAX_SAVED_NUMBERS) { Text("Save number") }
+  if (savedNumbers.isNotEmpty()) {
+   Text("Saved numbers", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
+   savedNumbers.sorted().forEach { saved ->
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+     TextButton(onClick = { number = saved; clearedNumber = ""; pasteError = false }, modifier = Modifier.weight(1f)) { Text(saved) }
+     TextButton(onClick = { saveNumbers(savedNumbers - saved) }, modifier = Modifier.semantics { contentDescription = "Remove saved number $saved" }) { Text("Remove") }
+    }
+   }
+   if (savedNumbers.size == MAX_SAVED_NUMBERS) Text("Saved numbers full. Remove one to save another.", style = MaterialTheme.typography.bodySmall)
+  }
  }
 }
 internal fun keypadLetters(key: Char): String = when (key) {
@@ -218,8 +235,6 @@ internal fun normalizeDialNumber(input: String): String = buildString {
 
 internal fun clipboardDialNumber(input: CharSequence?): String? {
  val raw = input?.toString()?.trim() ?: return null
- // Never concatenate multiple copied lines or tab-separated spreadsheet cells.
- if (raw.any { it == '\n' || it == '\r' || it == '\t' || it == '\u2028' || it == '\u2029' }) return null
  if (raw.any { it.digitToIntOrNull() == null && it !in "+*#()-." && !it.isWhitespace() }) return null
  if (raw.count { it == '+' } > 1 || (raw.contains('+') && !raw.startsWith('+'))) return null
  if (raw.count { it.digitToIntOrNull() != null || it in "+*#" } > 40) return null
