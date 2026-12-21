@@ -151,7 +151,7 @@ fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, clearAfterDia
        number = next
        clearedNumber = ""
        pasteError = false
-       if (haptics) feedback.performHapticFeedback(HapticFeedbackType.KeyboardTap)
+       if (haptics) feedback.performHapticFeedback(HapticFeedbackType.LongPress)
       }
      }
      Surface(
@@ -162,7 +162,7 @@ fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, clearAfterDia
          number = "+"
          pasteError = false
          clearedNumber = ""
-         if (haptics) feedback.performHapticFeedback(HapticFeedbackType.KeyboardTap)
+         if (haptics) feedback.performHapticFeedback(HapticFeedbackType.LongPress)
         }
        }) else null,
        onLongClickLabel = if (key == '0' && number.isEmpty()) "Enter plus" else null,
