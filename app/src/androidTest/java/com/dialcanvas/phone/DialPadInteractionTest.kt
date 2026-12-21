@@ -20,11 +20,9 @@ class DialPadInteractionTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private fun launchDialPad() {
-        composeRule.activityRule.scenario.onActivity {
-            composeRule.setContent {
-                MaterialTheme {
-                    DialPad(onDial = { false })
-                }
+        composeRule.setContent {
+            MaterialTheme {
+                DialPad(onDial = { false })
             }
         }
     }
