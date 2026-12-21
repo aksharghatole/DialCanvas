@@ -34,7 +34,7 @@ class DialNumberNormalizationTest {
  @Test fun clipboardEnforcesCanonicalLengthAfterFormatting() {
   assertEquals("1".repeat(40), clipboardDialNumber("1".repeat(40)))
   assertNull(clipboardDialNumber("1".repeat(41)))
-  assertEquals("+123", clipboardDialNumber(" ( +123 ) "))
+  assertEquals("+123", clipboardDialNumber("+ (123) "))
  }
 
 }
