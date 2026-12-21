@@ -12,6 +12,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.role
 import android.content.Intent
 import android.content.ActivityNotFoundException
 import android.net.Uri
@@ -213,7 +214,23 @@ fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, clearAfterDia
   }
   Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
    TextButton(onClick = { if (number.isEmpty()) { number = "+"; clearedNumber = ""; pasteError = false } }, enabled = number.isEmpty()) { Text("+") }
-   TextButton(onClick = { number = number.dropLast(1); pasteError = false }, enabled = number.isNotEmpty()) { Text("Delete") }
+   Surface(
+    modifier = Modifier.combinedClickable(
+     enabled = number.isNotEmpty(),
+     onClick = { number = backspaceDialNumber(number); pasteError = false },
+     onLongClick = { clearedNumber = number; number = backspaceDialNumber(number, clearAll = true); pasteError = false },
+     onLongClickLabel = "Clear entire number"
+    ).semantics {
+     contentDescription = "Delete last digit; hold to clear entire number"
+     role = androidx.compose.ui.semantics.Role.Button
+    },
+    shape = MaterialTheme.shapes.small,
+    color = MaterialTheme.colorScheme.surfaceVariant
+   ) {
+    Box(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+     Text("Delete")
+    }
+   }
    TextButton(onClick = {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
     val clip = ClipData.newPlainText("Phone number", number)
@@ -254,6 +271,9 @@ internal fun keypadLetters(key: Char): String = when (key) {
 }
 
 internal fun appendDigit(number: String, key: Char): String = if (number.length < 40 && key in "0123456789*#") number + key else number
+
+internal fun backspaceDialNumber(number: String, clearAll: Boolean = false): String =
+ if (clearAll) "" else number.dropLast(1)
 
 internal fun normalizeDialNumber(input: String): String = buildString {
  for (key in input) {
