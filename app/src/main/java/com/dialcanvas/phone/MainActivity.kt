@@ -41,11 +41,7 @@ class MainActivity : ComponentActivity() {
    var keypadOnly by remember { mutableStateOf(preferences.getBoolean("keypad_only", false)) }
    var haptics by remember { mutableStateOf(preferences.getBoolean("keypad_haptics", false)) }
    var clearAfterDial by remember { mutableStateOf(preferences.getBoolean("clear_after_dial", false)) }
-   MaterialTheme(colorScheme = when (preset) {
-    AppearancePreset.MIDNIGHT -> darkColorScheme(primary = Color(0xFFB9C7FF))
-    AppearancePreset.FOREST -> darkColorScheme(primary = Color(0xFFA5D6A7), background = Color(0xFF102018), surface = Color(0xFF102018))
-    AppearancePreset.PAPER -> lightColorScheme(primary = Color(0xFF344A85))
-   }) {
+   MaterialTheme(colorScheme = appearanceColorScheme(preset)) {
     var error by rememberSaveable { mutableStateOf(false) }
     Surface(modifier = Modifier.fillMaxSize()) {
      Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().verticalScroll(rememberScrollState())) {
@@ -61,6 +57,7 @@ class MainActivity : ComponentActivity() {
         )
        }
       }
+      AppearancePreview()
       Row(
        Modifier.fillMaxWidth().padding(horizontal = 20.dp),
        verticalAlignment = Alignment.CenterVertically
@@ -96,6 +93,41 @@ class MainActivity : ComponentActivity() {
      }
     }
    }
+  }
+ }
+}
+
+internal fun appearanceColorScheme(preset: AppearancePreset): androidx.compose.material3.ColorScheme = when (preset) {
+ AppearancePreset.MIDNIGHT -> darkColorScheme(primary = Color(0xFFB9C7FF))
+ AppearancePreset.FOREST -> darkColorScheme(primary = Color(0xFFA5D6A7), background = Color(0xFF102018), surface = Color(0xFF102018))
+ AppearancePreset.PAPER -> lightColorScheme(primary = Color(0xFF344A85))
+}
+
+@Composable
+private fun AppearancePreview() {
+ Card(
+  modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+  colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+ ) {
+  Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+   Text("Live appearance preview", style = MaterialTheme.typography.titleMedium)
+   Text("DialCanvas", style = MaterialTheme.typography.headlineSmall)
+   Text("+1 202 555 0100", style = MaterialTheme.typography.titleLarge)
+   Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    listOf("1", "2", "3").forEach { digit ->
+     Surface(
+      modifier = Modifier.weight(1f).heightIn(min = 44.dp),
+      shape = MaterialTheme.shapes.medium,
+      color = MaterialTheme.colorScheme.surface,
+      border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+     ) {
+      Box(contentAlignment = Alignment.Center) {
+       Text(digit, style = MaterialTheme.typography.titleMedium)
+      }
+     }
+    }
+   }
+   Text("Preview updates when you choose a preset.", style = MaterialTheme.typography.bodySmall)
   }
  }
 }
