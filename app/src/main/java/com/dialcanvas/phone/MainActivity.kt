@@ -66,7 +66,7 @@ class MainActivity : ComponentActivity() {
        verticalAlignment = Alignment.CenterVertically
       ) {
        Text("Use on-screen keypad only", modifier = Modifier.weight(1f))
-       Switch(checked = keypadOnly, modifier = Modifier.semantics { contentDescription = "Use on-screen keypad only" }, onCheckedChange = {
+       Switch(checked = keypadOnly, onCheckedChange = {
         keypadOnly = it
         preferences.edit().putBoolean("keypad_only", it).apply()
        }, modifier = Modifier.semantics { contentDescription = "Use on-screen keypad only" })
@@ -151,7 +151,7 @@ fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, clearAfterDia
        number = next
        clearedNumber = ""
        pasteError = false
-       if (haptics) feedback.performHapticFeedback(HapticFeedbackType.LongPress)
+       if (haptics) feedback.performHapticFeedback(HapticFeedbackType.KeyboardTap)
       }
      }
      Surface(
@@ -162,7 +162,7 @@ fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, clearAfterDia
          number = "+"
          pasteError = false
          clearedNumber = ""
-         if (haptics) feedback.performHapticFeedback(HapticFeedbackType.LongPress)
+         if (haptics) feedback.performHapticFeedback(HapticFeedbackType.KeyboardTap)
         }
        }) else null,
        onLongClickLabel = if (key == '0' && number.isEmpty()) "Enter plus" else null,
