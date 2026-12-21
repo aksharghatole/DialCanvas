@@ -2,6 +2,7 @@ package com.dialcanvas.phone
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import androidx.compose.ui.graphics.Color
 
 class AppearancePresetTest {
  @Test fun savedPresetsRoundTrip() {
