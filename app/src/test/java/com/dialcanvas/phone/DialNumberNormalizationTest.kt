@@ -24,4 +24,17 @@ class DialNumberNormalizationTest {
   assertNull(clipboardDialNumber(null))
   assertNull(clipboardDialNumber("text only +*#"))
  }
+ @Test fun clipboardRejectsMultipleFieldsAndMisplacedInternationalPrefix() {
+  assertNull(clipboardDialNumber("123\\t456"))
+  assertNull(clipboardDialNumber("123\\n456"))
+  assertNull(clipboardDialNumber("12+34"))
+  assertNull(clipboardDialNumber("++123"))
+  assertNull(clipboardDialNumber("+".repeat(2) + "123"))
+ }
+ @Test fun clipboardEnforcesCanonicalLengthAfterFormatting() {
+  assertEquals("1".repeat(40), clipboardDialNumber("1".repeat(40)))
+  assertNull(clipboardDialNumber("1".repeat(41)))
+  assertEquals("+123", clipboardDialNumber(" ( +123 ) "))
+ }
+
 }
