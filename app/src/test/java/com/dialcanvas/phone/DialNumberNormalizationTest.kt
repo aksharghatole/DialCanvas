@@ -37,4 +37,18 @@ class DialNumberNormalizationTest {
   assertEquals("+123", clipboardDialNumber("+ (123) "))
  }
 
+
+ @Test fun keypadAppendAndBackspaceRespectDialStringBoundaries() {
+  assertEquals("1234", appendDigit("123", '4'))
+  assertEquals("123", appendDigit("123", 'x'))
+  assertEquals("1".repeat(40), appendDigit("1".repeat(40), '2'))
+  assertEquals("12", backspaceDialNumber("123"))
+  assertEquals("", backspaceDialNumber("123", clearAll = true))
+  assertEquals("", backspaceDialNumber(""))
+ }
+ @Test fun normalizationKeepsOnlyOneLeadingPlusAndDialableSymbols() {
+  assertEquals("+123*#", normalizeDialNumber("++1a2+3*#"))
+  assertEquals("123", normalizeDialNumber("☎ 1-2-3"))
+ }
+
 }
