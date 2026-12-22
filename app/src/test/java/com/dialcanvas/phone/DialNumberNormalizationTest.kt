@@ -51,4 +51,11 @@ class DialNumberNormalizationTest {
   assertEquals("123", normalizeDialNumber("☎ 1-2-3"))
  }
 
+ @Test fun clipboardRejectsActualRecordAndSpreadsheetSeparators() {
+  listOf("\\n", "\\r", "\\t", "\\u2028", "\\u2029").forEach { separator ->
+   assertNull(clipboardDialNumber("123${separator}456"))
+  }
+  assertEquals("123456", clipboardDialNumber("123 456"))
+ }
+
 }
