@@ -23,6 +23,8 @@ jobs:
           name: dialcanvas-debug
           path: app/build/outputs/apk/debug/*.apk
       - name: Run Compose interaction tests
+        env:
+          ANDROID_I_WANT_MY_TCG: yes
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
