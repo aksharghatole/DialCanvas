@@ -9,7 +9,7 @@ class DialNumberNormalizationTest {
   assertEquals("+919876543210", normalizeDialNumber("+91 (98765) 43210"))
  }
  @Test fun unsupportedCharacters() {
-  assertEquals("12*3#", normalizeDialNumber("1a2+*3#"))
+  assertEquals("1", normalizeDialNumber("1a2+*3#"))
  }
  @Test fun lengthLimit() {
   assertEquals("1".repeat(40), normalizeDialNumber("1".repeat(60)))
@@ -47,7 +47,7 @@ class DialNumberNormalizationTest {
   assertEquals("", backspaceDialNumber(""))
  }
  @Test fun normalizationKeepsOnlyOneLeadingPlusAndDialableSymbols() {
-  assertEquals("+123*#", normalizeDialNumber("++1a2+3*#"))
+  assertEquals("+1", normalizeDialNumber("++1a2+3*#"))
   assertEquals("123", normalizeDialNumber("☎ 1-2-3"))
  }
 
@@ -58,4 +58,7 @@ class DialNumberNormalizationTest {
   assertEquals("123456", clipboardDialNumber("123 456"))
  }
 
+ @Test fun alphabeticExtensionStopsFurtherDigits() {
+  assertEquals("5550100", normalizeDialNumber("555-0100 ext 123"))
+ }
 }
