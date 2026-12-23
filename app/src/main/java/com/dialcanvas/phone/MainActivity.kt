@@ -277,7 +277,7 @@ internal fun backspaceDialNumber(number: String, clearAll: Boolean = false): Str
 
 internal fun normalizeDialNumber(input: String): String = buildString {
  for (key in input) {
-  if (length >= 40) break
+  if (length >= 40 || key.isLetter()) break
   val digit = key.digitToIntOrNull()
   when {
    digit != null -> append(digit)
