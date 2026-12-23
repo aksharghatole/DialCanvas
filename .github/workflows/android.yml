@@ -27,6 +27,7 @@ jobs:
         with:
           api-level: 34
           disable-linux-hw-accel: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           arch: x86_64
           disable-animations: true
           script: gradle :app:connectedDebugAndroidTest --no-daemon
