@@ -28,4 +28,7 @@ class DialNumberNormalizationTest {
     fun enforcesMaximumDialStringLength() {
         assertEquals("1".repeat(40), normalizeDialNumber("1".repeat(45)))
     }
+ @Test fun alphabeticExtensionStopsFurtherDigits() {
+  assertEquals("5550100", normalizeDialNumber("555-0100 ext 123"))
+ }
 }
