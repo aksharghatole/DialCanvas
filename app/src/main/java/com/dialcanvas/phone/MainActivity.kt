@@ -7,6 +7,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -158,7 +159,7 @@ fun DialPad(keypadOnly: Boolean = false, haptics: Boolean = false, clearAfterDia
    singleLine = true,
    readOnly = keypadOnly,
    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-   modifier = Modifier.fillMaxWidth()
+   modifier = Modifier.fillMaxWidth().testTag("dial-number-field")
   )
   if (keypadOnly) Text("Use the keypad below or paste a copied number.", style = MaterialTheme.typography.bodySmall)
   TextButton(onClick = {

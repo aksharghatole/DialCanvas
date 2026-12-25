@@ -3,11 +3,11 @@ package com.dialcanvas.phone
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertTextEquals
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.longClick
 import org.junit.Rule
@@ -25,27 +25,33 @@ class DialPadInteractionTest {
         }
     }
 
+    private fun enterDigits(digits: String) {
+        digits.forEach { digit ->
+            composeRule.onNodeWithContentDescription(digit.toString()).performClick()
+        }
+    }
+
     @Test
     fun deleteTapRemovesOnlyLastDigit() {
         launchDialPad()
-        composeRule.onNode(hasSetTextAction()).performTextInput("1234")
+        enterDigits("1234")
 
         composeRule.onNodeWithText("Delete").performClick()
 
-        composeRule.onNode(hasSetTextAction()).assertTextEquals("123")
+        composeRule.onNodeWithTag("dial-number-field").assertTextEquals("123")
     }
 
     @Test
     fun deleteLongPressClearsNumberAndUndoRestoresIt() {
         launchDialPad()
-        composeRule.onNode(hasSetTextAction()).performTextInput("987654")
+        enterDigits("987654")
 
         composeRule.onNodeWithText("Delete").performTouchInput {
             longClick()
         }
 
-        composeRule.onNode(hasSetTextAction()).assertTextEquals("")
+        composeRule.onNodeWithTag("dial-number-field").assertTextEquals("")
         composeRule.onNodeWithText("Undo clear").performClick()
-        composeRule.onNode(hasSetTextAction()).assertTextEquals("987654")
+        composeRule.onNodeWithTag("dial-number-field").assertTextEquals("987654")
     }
 }
