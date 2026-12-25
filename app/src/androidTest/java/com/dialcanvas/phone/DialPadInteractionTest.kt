@@ -2,11 +2,9 @@ package com.dialcanvas.phone
 
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNode
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -47,7 +45,7 @@ class DialPadInteractionTest {
         }
 
         composeRule.onNode(hasSetTextAction()).assertTextEquals("")
-        composeRule.onNodeWithText("Undo clear").assertExists().performClick()
+        composeRule.onNodeWithText("Undo clear").performClick()
         composeRule.onNode(hasSetTextAction()).assertTextEquals("987654")
     }
 }
