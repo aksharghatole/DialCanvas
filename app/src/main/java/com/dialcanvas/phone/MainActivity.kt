@@ -293,6 +293,20 @@ internal fun clipboardDialNumber(input: CharSequence?): String? {
  if (raw.any { it == '\n' || it == '\r' || it == '\t' || it == '\u2028' || it == '\u2029' }) return null
  if (raw.any { it.digitToIntOrNull() == null && it !in "+*#()-." && !it.isWhitespace() }) return null
  if (raw.count { it == '+' } > 1 || (raw.contains('+') && !raw.startsWith('+'))) return null
+ var parentheses = 0
+ for (character in raw) {
+  when (character) {
+   '(' -> {
+    if (parentheses != 0) return null
+    parentheses = 1
+   }
+   ')' -> {
+    if (parentheses != 1) return null
+    parentheses = 0
+   }
+  }
+ }
+ if (parentheses != 0) return null
  if (raw.count { it.digitToIntOrNull() != null || it in "+*#" } > 40) return null
  return normalizeDialNumber(raw).takeIf { it.any { key -> key in '0'..'9' } }
 }
