@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.longClick
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
@@ -38,6 +39,30 @@ class DialPadInteractionTest {
         composeRule.onNodeWithContentDescription(
             "Delete last digit; hold to clear entire number"
         )
+
+    @Test
+    fun dialingRequiresExplicitButtonPressAndKeepsNumberWhenHandoffFails() {
+        var requestedNumber: String? = null
+        composeRule.setContent {
+            MaterialTheme {
+                DialPad(onDial = {
+                    requestedNumber = it
+                    false
+                })
+            }
+        }
+
+        enterDigits("2025550100")
+        composeRule.runOnIdle {
+            assertEquals(null, requestedNumber)
+        }
+
+        composeRule.onNodeWithText("Open system dialer").performClick()
+        composeRule.runOnIdle {
+            assertEquals("2025550100", requestedNumber)
+        }
+        numberField().assertTextEquals("2025550100")
+    }
 
     @Test
     fun deleteTapRemovesOnlyLastDigit() {
