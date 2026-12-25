@@ -37,6 +37,13 @@ class ClipboardDialNumberTest {
     }
 
     @Test
+    fun rejectsUnbalancedOrNestedParentheses() {
+        listOf("+44 (20 7946-0123", "+44 20) 7946-0123", "+44 ((20)) 7946-0123").forEach {
+            assertNull(clipboardDialNumber(it))
+        }
+    }
+
+    @Test
     fun rejectsOverlongNumbersAndServiceCodeOnlyValues() {
         assertNull(clipboardDialNumber("1".repeat(41)))
         assertNull(clipboardDialNumber("*#"))
