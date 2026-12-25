@@ -6,7 +6,6 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.longClick
@@ -31,14 +30,22 @@ class DialPadInteractionTest {
         }
     }
 
+    private fun numberField() =
+        composeRule.onNodeWithTag("dial-number-field", useUnmergedTree = true)
+
+    private fun deleteControl() =
+        composeRule.onNodeWithContentDescription(
+            "Delete last digit; hold to clear entire number"
+        )
+
     @Test
     fun deleteTapRemovesOnlyLastDigit() {
         launchDialPad()
         enterDigits("1234")
 
-        composeRule.onNodeWithText("Delete").performClick()
+        deleteControl().performClick()
 
-        composeRule.onNodeWithTag("dial-number-field").assertTextEquals("123")
+        numberField().assertTextEquals("123")
     }
 
     @Test
@@ -46,12 +53,12 @@ class DialPadInteractionTest {
         launchDialPad()
         enterDigits("987654")
 
-        composeRule.onNodeWithText("Delete").performTouchInput {
+        deleteControl().performTouchInput {
             longClick()
         }
 
-        composeRule.onNodeWithTag("dial-number-field").assertTextEquals("")
+        numberField().assertTextEquals("")
         composeRule.onNodeWithText("Undo clear").performClick()
-        composeRule.onNodeWithTag("dial-number-field").assertTextEquals("987654")
+        numberField().assertTextEquals("987654")
     }
 }
